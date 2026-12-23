@@ -61,19 +61,22 @@ export class Decks extends Gift {
 }
 /** A microphone in the clearing. It plays a real voice, and the garden listens. */
 export class Singing extends Gift {
-  private now: Awaited<ReturnType<Gift['g']['score']['voice']>> = null; private on = false; private lv = 0; private rings: THREE.Mesh[] = []; private glow!: THREE.Sprite; private last = -1;
+  private now: Awaited<ReturnType<Gift['g']['score']['voice']>> = null; private on = false; private lv = 0; private rings: THREE.Mesh[] = []; private glow!: THREE.Sprite; private last = -1; private ping = 0;
   build() {
     const g = this.g, X = 3.5, Z = -3.6, k = this.kit(); k.at(X, 0, Z, -0.8, () => { k.lathe('iron', [[0.19, 0], [0.18, 0.025], [0.03, 0.05], [0.014, 0.08], [0.013, 1.36]], { c: '#3a4052' }, 26); k.ring('brass', 0.018, 0.008, { p: [0, 0.85, 0], r: [Math.PI / 2, 0, 0], c: '#d9b068' }, 16); k.within(new THREE.Matrix4().makeRotationX(0.3).setPosition(0, 1.38, 0), () => { k.soft('metal', 0.095, 0.15, 0.075, { p: [0, 0.075, 0], c: '#dfe4ec' }, 0.035); for (let i = -2; i <= 2; i++) k.soft('brass', 0.008, 0.13, 0.08, { p: [i * 0.018, 0.078, 0], c: '#c9a565' }, 0.003); k.soft('brass', 0.1, 0.014, 0.082, { p: [0, 0.07, 0], c: '#e8cd92' }, 0.005); }); k.tube('dark', [[0, 1.3, -0.03], [0.05, 0.7, -0.06], [0.03, 0.1, -0.1], [0.5, 0.01, -0.3], [1, 0.01, 0.1]], 0.006, { c: '#1c1f2a' }, 30, 5); });
     this.inner.add(k.build()); g.walk.circle(this.frame, X, Z, 0.24); this.glow = halo('#ffd9a0', 1.4, 0.8); this.glow.position.set(X, 1.5, Z); this.inner.add(this.glow); this.lamp([X - 0.5, 2.3, Z + 0.7], '#ffcf96', 14, 9, () => 0.35 + this.lv);
     for (let i = 0; i < 4; i++) { const r = new THREE.Mesh(new THREE.RingGeometry(0.97, 1, 72).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffcf96').multiplyScalar(1.5), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); r.position.set(X, 0.04, Z); this.inner.add(r); this.rings.push(r); }
     this.thing({ id: this.key('mic'), at: [X, 1.42, Z], r: 0.35, near: 4.2, name: this.line('name', 'A microphone'), looks: this.looks(), tap: () => void this.tap() });
   }
+  /** Before there is a recording: a live microphone, and nobody pretending to sing. */
+  protected looks() { return this.words.voices?.length ? super.looks() : [{ text: this.line('look_waiting', this.line('look', '')) }]; }
+  private test() { const s = this.g.score; this.lv = 0.8; this.ping = 4; s.tick(); setTimeout(() => { s.tick(); this.lv = 0.9; }, 260); this.say('waiting'); }
   private async tap() {
-    const g = this.g, v = this.words.voices ?? []; if (this.on) { this.now?.stop(); return; } if (!v.length) return; this.last = (this.last + 1) % v.length; const n = v[this.last]; this.on = true; g.score.hush(0); this.say('before');
+    const g = this.g, v = this.words.voices ?? []; if (this.on) { this.now?.stop(); return; } if (!v.length) { this.test(); return; } this.last = (this.last + 1) % v.length; const n = v[this.last]; this.on = true; g.score.hush(0); this.say('before');
     this.now = await g.score.voice(n.data, () => { this.on = false; this.now = null; g.score.hush(1); g.hud.say(n.lines.length ? n.lines : (this.words.say.done ?? [])); this.finish(); }); if (!this.now) { this.on = false; g.score.hush(1); g.hud.say('The recording wouldn’t play on this device.'); }
   }
   protected live(dt: number, t: number, near: number) {
     const l = this.now ? this.now.level() : 0; this.lv = damp(this.lv, l, l > this.lv ? 14 : 3, dt); if (this.on && near > 30) this.now?.stop(); (this.glow.material as THREE.SpriteMaterial).opacity = 0.18 + this.lv * 0.8; this.glow.scale.setScalar(1.1 + this.lv * 1.4);
-    this.rings.forEach((r, i) => { const p = (t * 0.22 + i / 4) % 1; r.scale.setScalar(0.4 + p * 8); (r.material as THREE.MeshBasicMaterial).opacity = this.on ? (1 - p) * (0.08 + this.lv * 0.8) : 0; }); if (this.on && !this.g.settings.calm) shared.uWind.value = 1 + this.lv * 1.2;
+    this.ping = Math.max(0, this.ping - dt); this.rings.forEach((r, i) => { const p = (t * 0.22 + i / 4) % 1; r.scale.setScalar(0.4 + p * 8); (r.material as THREE.MeshBasicMaterial).opacity = this.on ? (1 - p) * (0.08 + this.lv * 0.8) : (1 - p) * Math.min(1, this.ping) * 0.3; }); if (this.on && !this.g.settings.calm) shared.uWind.value = 1 + this.lv * 1.2;
   }
 }

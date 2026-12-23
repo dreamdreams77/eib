@@ -48,7 +48,7 @@ The first seven appear only once the phrase has been entered, so on a first visi
 | `teddies` | Arrival | Carry the lone bear to the other two | lone, look, lift, pair, pairlook, done, after |
 | `rice` | Curiosity House | Boil, turn down, wait, rest, lift the lid | name, look, start, watched, boil, low, peek, peek2, rest, ready, done, after |
 | `decks` | Sound Garden | Bring in four layers; flip through a crate | sign, name, look, crate, cratelook, layer1–4, done, stop, after, plus `records` |
-| `singing` | Sound Garden | Tap a microphone, hear a real recording | name, look, before, after, plus `voices` |
+| `singing` | Sound Garden | Tap a microphone, hear a real recording | name, look, before, after, look_waiting, waiting, plus `voices` |
 | `windows` | Observatory | Move the moon until both rooms have it | name, look, left, right, done, again, after |
 | `dice` | Archive | A short roleplaying game with a d20 | name, look, intro, twenty, one, left, done, after, plus `scenes` |
 | `footsteps` | Unseen Garden | Read the blank book, walk, look back | name, look, book, done, after |
@@ -58,7 +58,7 @@ The first seven appear only once the phrase has been entered, so on a first visi
 
 The clock also answers the player's real clock at those minutes, anywhere in the world outside the mirrored rooms.
 
-**Recordings.** Put an MP3 in `private/voice/` and name it in the entry: `"voices": [{ "title": "…", "file": "voice/song.mp3", "lines": ["…"] }]`. `npm run seal` encrypts it into the pack. Without a recording the microphone isn't placed. Record only what you have the right to share: a cover sung for one person in a sealed file is still a cover.
+**Recordings.** Put an MP3 in `private/voice/` and name it in the entry: `"voices": [{ "title": "…", "file": "voice/song.mp3", "lines": ["…"] }]`. `npm run seal` encrypts it into the pack. Without a recording the microphone is still there: a tap makes it thump and says `waiting`, and it isn't marked as found. Seal again with a recording and it plays. Record only what you have the right to share: a cover sung for one person in a sealed file is still a cover.
 
 **Opening it.** Three ways: a link ending in `#the-phrase-with-hyphens` (the part after # is never sent to a server, and is removed from the address bar once read), the phrase box on the title screen, or the letter. A device that has opened it once stays open, and picks up a pack you seal again later with the same phrase.
 
