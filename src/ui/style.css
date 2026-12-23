@@ -57,3 +57,8 @@ h1 { font-weight: 300; font-size: clamp(3rem, 11vw, 6.4rem); line-height: .98; m
 @media (max-width: 760px) { #panel .in { grid-template-columns: 1fr; } #cap { font-size: 1.02em; } }
 @media (max-height: 460px) { #cap { bottom: calc(92px + env(safe-area-inset-bottom)); } #tray button { width: 52px; height: 52px; } #tray canvas { inset: 6px; width: 40px; height: 40px; } h1 { font-size: 3rem; } h1 br { display: none; } .how { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01s !important; } }
+
+/* The marker is for keyboards and screen readers; fingers and mice pick straight from the world behind it. */
+#ui #mark { pointer-events: none; }
+button { touch-action: manipulation; }
+html { touch-action: manipulation; }

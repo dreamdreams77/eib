@@ -11,14 +11,14 @@ export class Input {
     el.addEventListener('pointerdown', e => {
       el.setPointerCapture(e.pointerId); this.touch = e.pointerType === 'touch'; document.body.classList.toggle('touch', this.touch);
       const stick = this.touch && e.clientX < innerWidth * 0.42 && e.clientY > innerHeight * 0.4 && ![...this.ptr.values()].some(p => p.stick);
-      this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), stick, moved: false });
+      this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, stick, moved: false });
     });
     el.addEventListener('pointermove', e => {
       this.hover = { x: e.clientX, y: e.clientY }; const p = this.ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; if (Math.hypot(p.x - p.sx, p.y - p.sy) > 9) p.moved = true; if (!this.enabled) return;
       if (p.stick) { if (p.moved) { const vx = p.x - p.sx, vy = p.y - p.sy, l = Math.hypot(vx, vy), k = Math.min(1, l / 52) / (l || 1); this.stick.x = vx * k; this.stick.y = -vy * k; this.showKnob(p); } }
       else if (p.moved) { this.dragging = true; const k = (this.touch ? 0.0052 : 0.0036) * this.sensitivity; this.lookX += dx * k; this.lookY += dy * k * (this.invert ? -1 : 1); }
     });
-    const up = (e: PointerEvent) => { const p = this.ptr.get(e.pointerId); if (!p) return; this.ptr.delete(e.pointerId); if (p.stick) { this.stick.x = this.stick.y = 0; this.showKnob(null); } if (e.type === 'pointerup' && !p.moved && performance.now() - p.t < 450) this.tap = { x: e.clientX, y: e.clientY }; if (![...this.ptr.values()].some(q => !q.stick)) this.dragging = false; };
+    const up = (e: PointerEvent) => { const p = this.ptr.get(e.pointerId); if (!p) return; this.ptr.delete(e.pointerId); if (p.stick) { this.stick.x = this.stick.y = 0; this.showKnob(null); } if (e.type === 'pointerup' && !p.moved && e.timeStamp - p.t < 450) this.tap = { x: e.clientX, y: e.clientY }; if (![...this.ptr.values()].some(q => !q.stick)) this.dragging = false; };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
   private showKnob(p: { x: number; y: number; sx: number; sy: number } | null) { this.knob.classList.toggle('on', !!p); if (p) { this.knob.style.left = p.sx + 'px'; this.knob.style.top = p.sy + 'px'; (this.knob.firstElementChild as HTMLElement).style.transform = `translate(${this.stick.x * 34}px, ${-this.stick.y * 34}px)`; } }

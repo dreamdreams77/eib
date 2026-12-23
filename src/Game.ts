@@ -89,7 +89,7 @@ export class Game {
   }
   frame(raw: number) {
     const dt = Math.min(raw, 0.06), P = this.player; this.time += dt; shared.uTime.value = this.time; this.input.sample(dt); if (!this.input.enabled) this.input.clear();
-    if (this.grab && this.started) { const i = this.input; this.grab(i.lookX, i.lookY, !!i.tap || i.act); i.clear(); P.frozen = true; } else P.frozen = !this.started || !this.input.enabled;
+    if (this.grab && this.started) { const i = this.input; this.grab(i.lookX + i.moveX * dt * 1.6, i.lookY - i.moveY * dt * 1.6, !!i.tap || i.act); i.clear(); P.frozen = true; } else P.frozen = !this.started || !this.input.enabled;
     if (this.started && this.input.enabled && !this.grab) this.taps(); if (this.lean && (this.input.moveX || this.input.moveY || P.goal || (this.input.enabled && Math.abs(this.input.lookX) > 0.02))) this.lean = null;
     P.update(dt, this.input); this.input.clear(); if (this.lean) this.leaned = this.lean; this.leanK = damp(this.leanK, this.lean ? 1 : 0, 4.5, dt);
     if (this.leaned && this.leanK > 0.002) { const c = this.engine.camera, q = c.quaternion.clone(), m = new THREE.Matrix4().lookAt(this.leaned.eye, this.leaned.at, new THREE.Vector3(0, 1, 0)); c.position.lerp(this.leaned.eye, this.leanK); c.quaternion.copy(q).slerp(new THREE.Quaternion().setFromRotationMatrix(m), this.leanK); }

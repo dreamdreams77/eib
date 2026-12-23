@@ -40,10 +40,10 @@ function cells(u: number, v: number, n: number, s: number): [number, number, num
 
 const MAKERS = {
   // Colours stay near neutral so vertex tints decide the hue.
-  planks: (n: number) => paint(n, 2, 2.4, (u, v, o) => {
+  planks: (n: number) => paint(n, 2, 1.2, (u, v, o) => {
     const row = Math.floor(v * 8), f = v * 8 - row, off = hash(row, 3) , x = (u + off) % 1, half = x < 0.5 ? 0 : 1, id = hash(row, half, 9);
     const grain = tfbm(u, v, 3, row * 5 + half, 5, 64), fine = tfbm(u, v, 8, 77, 3, 128), gap = Math.min(smooth(0, 0.045, f), smooth(1, 0.955, f), smooth(0, 0.006, Math.abs(x - half * 0.5)));
-    set(o, mix(0.12, 0.52 + id * 0.22 + (grain - 0.5) * 0.5 + (fine - 0.5) * 0.16, gap), 1, 0.86, 0.7); o.h = gap * 0.5 + grain * 0.18 + fine * 0.06; o.k = 0.62 - gap * 0.18 + grain * 0.2;
+    set(o, mix(0.2, 0.52 + id * 0.22 + (grain - 0.5) * 0.3 + (fine - 0.5) * 0.16, gap), 1, 0.86, 0.7); o.h = gap * 0.5 + grain * 0.18 + fine * 0.06; o.k = 0.62 - gap * 0.18 + grain * 0.2;
   }),
   stone: (n: number) => paint(n, 2.4, 2.2, (u, v, o) => {
     const row = Math.floor(v * 5), f = v * 5 - row, x = (u * 3 + (row % 2) * 0.5) % 3, c = Math.floor(x), g = x - c, wob = (tfbm(u, v, 8, 4) - 0.5) * 0.06;
@@ -63,10 +63,10 @@ const MAKERS = {
   }),
   bark: (n: number) => paint(n, 1.6, 4, (u, v, o) => {
     const w = tfbm(u, v, 4, 6, 3) * 0.22, r = tfbm(u + w, v, 14, 3, 4, 3), k = smooth(0.32, 0.62, r), f = tfbm(u, v, 30, 8, 3, 12);
-    set(o, 0.2 + k * 0.38 + (f - 0.5) * 0.18, 1, 0.9, 0.78); o.h = k * 0.8 + f * 0.2; o.k = 0.95;
+    set(o, 0.3 + k * 0.28 + (f - 0.5) * 0.18, 1, 0.9, 0.78); o.h = k * 0.8 + f * 0.2; o.k = 0.95;
   }),
   metal: (n: number) => paint(n, 1.4, 0.7, (u, v, o) => {
-    const p = tfbm(u, v, 5, 14, 5), s = tfbm(u, v, 3, 2, 3, 90), w = smooth(0.5, 0.72, p); set(o, 0.82 - w * 0.34 + (s - 0.5) * 0.14); o.h = s * 0.25 - w * 0.3; o.k = 0.28 + w * 0.45 + (s - 0.5) * 0.14;
+    const p = tfbm(u, v, 5, 14, 5), s = tfbm(u, v, 3, 2, 3, 90), w = smooth(0.5, 0.72, p); set(o, 0.84 - w * 0.12 + (s - 0.5) * 0.1); o.h = s * 0.2 - w * 0.1; o.k = 0.28 + w * 0.2 + (s - 0.5) * 0.14;
   }),
   plaster: (n: number) => paint(n, 2.5, 0.9, (u, v, o) => {
     const p = tfbm(u, v, 6, 33, 5), f = tfbm(u, v, 50, 2, 2); set(o, 0.74 + (p - 0.5) * 0.26 + (f - 0.5) * 0.07); o.h = p * 0.6 + f * 0.16; o.k = 0.93;

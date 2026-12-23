@@ -73,6 +73,11 @@ export class Recognition {
   }
   tell(id: string) { if (this.m.told.includes(id)) return false; this.m.told.push(id); return true; }
 
+  /** Understanding arrives a breath after the last step. If the world was closed inside that breath, catch up. */
+  settle() {
+    const due: [boolean, UnderstandingId][] = [[this.joined('house'), 'expected'], [this.done('room'), 'listening'], [this.done('chords'), 'onething'], [this.done('alignments'), 'standing'], [this.done('marks'), 'kept'], [this.done('shy'), 'away'], [this.joined('picture'), 'here'], [this.done('notes'), 'between']];
+    for (const [ready, u] of due) if (ready) this.understand(u);
+  }
   /** The next open question, with a hint that gets plainer each time it is asked for. */
   hint(): string {
     const next = ORDER.find(u => !this.has(u));

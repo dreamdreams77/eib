@@ -15,3 +15,7 @@ export const stand = (p, place, x, z, tx, ty, tz, steps = 12) => p.evaluate(([pl
   const g = window.game, q = g.places.find(k => k.id === place), f = q.frame, W = (a, b) => ({ x: f.x + a * Math.cos(f.ry) + b * Math.sin(f.ry), z: f.z - a * Math.sin(f.ry) + b * Math.cos(f.ry) }), a = W(x, z), b = W(tx, tz);
   g.player.place(a.x, a.z, Math.atan2(-(b.x - a.x), -(b.z - a.z))); g.player.pitch = Math.atan2(ty - 1.62, Math.hypot(b.x - a.x, b.z - a.z)); for (let i = 0; i < steps; i++) g.frame(0.05);
 }, [place, x, z, tx, ty, tz, steps]);
+
+const U = ['expected', 'listening', 'onething', 'standing', 'kept', 'away', 'here', 'between'], B = ['house', 'tune', 'lights', 'key', 'seed', 'picture'], G = { mirrors: ['m1', 'm2'], room: ['fire', 'clock', 'painting'], chords: ['0', '1', '2', '3', '4', '5', '6'], alignments: ['house', 'willow', 'key'], marks: ['can', 'spool', 'fork', 'cloth', 'tag'], shy: ['0', '1', '2', '3', '4'], rooms: ['0', '1', '2', '3'], notes: ['0', '1', '2', '3', '4', '5', '6'] };
+/** The memory of someone who has understood the first n things. */
+export const memory = n => ({ v: 1, things: {}, bubbles: n >= 2 && n < 7 ? [B[n - 1]] : [], spent: n ? B.slice(0, n === 1 ? 1 : n >= 7 ? 6 : n - 1) : [], understood: U.slice(0, n), steps: Object.fromEntries(Object.entries(G).slice(0, n)), told: [0, 1, 2, 3, 4, 5, 6, 7].map(i => 'place:' + i), dials: {}, at: null, hints: {} });
