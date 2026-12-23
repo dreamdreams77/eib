@@ -62,3 +62,4 @@ h1 { font-weight: 300; font-size: clamp(3rem, 11vw, 6.4rem); line-height: .98; m
 #ui #mark { pointer-events: none; }
 button { touch-action: manipulation; }
 html { touch-action: manipulation; }
+@media (max-width: 760px) { #panel .close { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; float: none; } #panel .in { padding-top: 52px; } #panel .ring { max-width: none; } }

@@ -67,7 +67,7 @@ function make(name: MatName): Std {
     case 'iron': return metal({ metalness: 0.75, roughness: 1.15 });
     case 'brass': return metal({ metalness: 1, roughness: 0.75 });
     case 'gold': return metal({ metalness: 1, roughness: 0.5 });
-    case 'glass': return new THREE.MeshStandardMaterial({ ...o, color: 0x3a3f44, transparent: true, opacity: 0.12, roughness: 0.06, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 });
+    case 'glass': return new THREE.MeshStandardMaterial({ ...o, color: 0x3a3f44, transparent: true, opacity: 0.12, roughness: 0.14, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 });
     case 'crystal': return new THREE.MeshStandardMaterial({ ...o, color: 0x667788, transparent: true, opacity: 0.26, roughness: 0.03, metalness: 0.2, depthWrite: false, envMapIntensity: 2.2 });
     case 'glow': return new THREE.MeshStandardMaterial({ ...o, color: 0x000000, emissive: 0xffffff, roughness: 1 });
     default: return new THREE.MeshStandardMaterial({ ...o, roughness: 0.9 });

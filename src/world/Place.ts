@@ -12,7 +12,7 @@ import { toLocal, toWorld, type Frame } from './Walk';
 
 export interface Look { when?: (r: Recognition) => boolean; text: string }
 export interface Thing {
-  id: string; pos: THREE.Vector3; r: number; near: number; looks: Look[]; name: string;
+  id: string; pos: THREE.Vector3; r: number; near: number; looks: Look[]; name: string; /** What it is called once something has changed. */ then?: [(r: Recognition) => boolean, string];
   when?: () => boolean; tap?: (hit: { ray: THREE.Ray }) => void; join?: () => void; /** follows a moving object */ follow?: THREE.Object3D;
 }
 export type ThingSpec = Omit<Thing, 'pos' | 'near' | 'looks' | 'name'> & { at: [number, number, number]; near?: number; looks: (string | Look)[]; name: string };

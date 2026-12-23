@@ -78,7 +78,7 @@ const MAKERS = {
   }),
   marble: (n: number) => paint(n, 2, 0.8, (u, v, o) => {
     const x = Math.floor(u * 2), y = Math.floor(v * 2), fx = u * 2 - x, fy = v * 2 - y, e = Math.min(smooth(0, 0.012, fx), smooth(1, 0.988, fx), smooth(0, 0.012, fy), smooth(1, 0.988, fy));
-    const w = tfbm(u, v, 4, 6 + ((x + y) % 2) * 9, 5), vein = smooth(0.05, 0, Math.abs(w - 0.5)), dk = (x + y) % 2; set(o, mix(0.3, (dk ? 0.5 : 0.84) - vein * (dk ? -0.12 : 0.24) + (w - 0.5) * 0.14, e), 1, 0.98, 0.95); o.h = e * 0.25; o.k = 0.22 + (1 - e) * 0.5 + vein * 0.1;
+    const w = tfbm(u, v, 4, 6 + ((x + y) % 2) * 9, 5), vein = smooth(0.05, 0, Math.abs(w - 0.5)), dk = (x + y) % 2; set(o, mix(0.3, (dk ? 0.5 : 0.84) - vein * (dk ? -0.12 : 0.24) + (w - 0.5) * 0.14, e), 1, 0.98, 0.95); o.h = e * 0.25; o.k = 0.46 + (1 - e) * 0.3 + vein * 0.1;
   }),
   fabric: (n: number) => paint(n, 1.6, 0.8, (u, v, o) => {
     // A knotted carpet: border-free field of small medallions.

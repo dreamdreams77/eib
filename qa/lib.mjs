@@ -11,9 +11,9 @@ export async function open({ w = 1000, h = 562, q = 'medium', mobile = false, sa
 }
 export const begin = async p => { await p.evaluate(() => document.getElementById('begin').click()); };
 /** Stand somewhere in a place's own coordinates, face a local point, and step the world forward. */
-export const stand = (p, place, x, z, tx, ty, tz, steps = 12) => p.evaluate(([place, x, z, tx, ty, tz, steps]) => {
+export const stand = (p, place, x, z, tx, ty, tz, steps = 2) => p.evaluate(([place, x, z, tx, ty, tz, steps]) => {
   const g = window.game, q = g.places.find(k => k.id === place), f = q.frame, W = (a, b) => ({ x: f.x + a * Math.cos(f.ry) + b * Math.sin(f.ry), z: f.z - a * Math.sin(f.ry) + b * Math.cos(f.ry) }), a = W(x, z), b = W(tx, tz);
-  g.player.place(a.x, a.z, Math.atan2(-(b.x - a.x), -(b.z - a.z))); g.player.pitch = Math.atan2(ty - 1.62, Math.hypot(b.x - a.x, b.z - a.z)); for (let i = 0; i < steps; i++) g.frame(0.05);
+  g.player.place(a.x, a.z, Math.atan2(-(b.x - a.x), -(b.z - a.z))); g.player.pitch = Math.atan2(ty - 1.62, Math.hypot(b.x - a.x, b.z - a.z)); const e = g.engine, r = e.render; e.render = () => e.camera.updateMatrixWorld(); for (let i = 0; i < 60; i++) g.frame(0.05); e.render = r; for (let i = 0; i < steps; i++) g.frame(0.05);
 }, [place, x, z, tx, ty, tz, steps]);
 
 const U = ['expected', 'listening', 'onething', 'standing', 'kept', 'away', 'here', 'between'], B = ['house', 'tune', 'lights', 'key', 'seed', 'picture'], G = { mirrors: ['m1', 'm2'], room: ['fire', 'clock', 'painting'], chords: ['0', '1', '2', '3', '4', '5', '6'], alignments: ['house', 'willow', 'key'], marks: ['can', 'spool', 'fork', 'cloth', 'tag'], shy: ['0', '1', '2', '3', '4'], rooms: ['0', '1', '2', '3'], notes: ['0', '1', '2', '3', '4', '5', '6'] };
