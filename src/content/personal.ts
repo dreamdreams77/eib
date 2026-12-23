@@ -20,6 +20,7 @@ export const GIFTS = {
   singing: 'Sound Garden: a microphone that plays a real recording',
   windows: 'Observatory: two small rooms and one moon',
   dice: 'Archive: a very short roleplaying adventure',
+  duel: 'Archive: a contest of terrible puns, against an egg',
   footsteps: 'Unseen Garden: a blank book, and what grows behind you',
   workbench: 'Somewhere Else: the last night of a year, and some loose ideas',
   hammock: 'The willow: somewhere to meet, morning and night',
@@ -28,8 +29,10 @@ export const GIFTS = {
 export type GiftId = keyof typeof GIFTS;
 export interface Roll { label: string; high: string; low: string }
 export interface Scene { text: string[]; choose: Roll[] }
+/** One exchange in the duel. `force` is what gets said in the end, whichever answer came first. */
+export interface Round { text: string[]; choose: { label: string; reply: string }[]; force?: { nudge: string[]; label: string } }
 export interface Voice { title: string; /** base64 audio, put there by the seal tool */ data: string; lines: string[] }
-export interface GiftWords { gift: GiftId; title: string; say: Record<string, string[]>; scenes?: Scene[]; records?: { title: string; color: string; lines: string[] }[]; voices?: Voice[]; approved: true }
+export interface GiftWords { gift: GiftId; title: string; say: Record<string, string[]>; scenes?: Scene[]; rounds?: Round[]; records?: { title: string; color: string; lines: string[] }[]; voices?: Voice[]; approved: true }
 export interface Pack { v: 1; observations: Observation[]; gifts: GiftWords[] }
 
 export function readPack(o: unknown): Pack | null {

@@ -37,7 +37,7 @@ The first seven appear only once the phrase has been entered, so on a first visi
 
 ## Gifts: things to do, not captions
 
-`src/world/gifts/` holds ten small interactive pieces. The repository contains their shapes and behaviour only. Each one is built into the world only if the opened pack has a `gifts` entry for it, so without a pack nothing is missing and nothing hints at them.
+`src/world/gifts/` holds eleven small interactive pieces. The repository contains their shapes and behaviour only. Each one is built into the world only if the opened pack has a `gifts` entry for it, so without a pack nothing is missing and nothing hints at them.
 
 ```json
 { "gift": "clock", "title": "Shown in Threads once found", "approved": true, "say": { "look": ["…"], "done": ["…"], "after": ["…"] } }
@@ -51,6 +51,7 @@ The first seven appear only once the phrase has been entered, so on a first visi
 | `singing` | Sound Garden | Tap a microphone, hear a real recording | name, look, before, after, look_waiting, waiting, plus `voices` |
 | `windows` | Observatory | Move the moon until both rooms have it | name, look, left, right, done, again, after |
 | `dice` | Archive | A short roleplaying game with a d20 | name, look, intro, twenty, one, left, done, after, plus `scenes` |
+| `duel` | Archive | A pun contest against an egg; nobody loses | name, look, intro, again, left, note, done, after, plus `rounds` |
 | `footsteps` | Unseen Garden | Read the blank book, walk, look back | name, look, book, done, after |
 | `workbench` | Somewhere Else | Catch five loose ideas | orb, look, name, desk, idea1–5, done, after |
 | `hammock` | The willow | Lie down; it greets by the real local hour | meet (title-screen button; an optional second line replaces it once the story is finished), name, look, sign, signname, signlook, night, morning, day, till_morning, till_night, up, leave, after |

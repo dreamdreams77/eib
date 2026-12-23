@@ -15,7 +15,7 @@ export class Hud {
   say(lines: string | string[], now = true) { const l = Array.isArray(lines) ? lines : [lines]; if (now) { this.queue = [...l]; this.capT = 0; } else this.queue.push(...l); if (this.capT <= 0) this.nextLine(); }
   private nextLine() { const l = this.queue.shift(); if (!l) { this.cap.classList.remove('on'); this.capT = 0; return; } this.cap.innerHTML = `<span>${esc(l)}</span>`; this.cap.classList.add('on'); this.capT = (1.9 + l.length * 0.058) * this.s.pace; }
   /** Offer a few things to do, and wait. Resolves to -1 if the offer is withdrawn. */
-  choose(options: string[]) { this.unchoose(); const box = $('choose'); return new Promise<number>(done => { this.chosen = done; box.replaceChildren(...options.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.onclick = () => this.unchoose(i); return b; })); box.hidden = false; document.body.classList.add('choosing'); }); }
+  choose(options: string[]) { this.unchoose(); const box = $('choose'); return new Promise<number>(done => { this.chosen = done; box.replaceChildren(...options.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.onclick = () => this.unchoose(i); return b; })); box.hidden = false; document.body.classList.add('choosing'); document.body.style.setProperty('--choices', `${box.offsetHeight}px`); }); }
   private chosen: ((i: number) => void) | null = null;
   unchoose(i = -1) { const f = this.chosen; this.chosen = null; $('choose').hidden = true; document.body.classList.remove('choosing'); f?.(i); }
   get choosing() { return !!this.chosen; }
