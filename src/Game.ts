@@ -11,7 +11,7 @@ import { Sky } from './gfx/sky';
 import { damp } from './gfx/noise';
 import { PLACES, RING } from './content/ring';
 import { BUBBLES, UNDERSTANDINGS, type BubbleId, type UnderstandingId } from './content/threads';
-import type { Observation, Pack, SlotId } from './content/personal';
+import type { GiftId, Observation, Pack, SlotId } from './content/personal';
 import { Recognition, blank, parseMemory } from './recognition/state';
 import { Perspective } from './recognition/facets';
 import { Walk } from './world/Walk';
@@ -56,7 +56,13 @@ export class Game {
   note(slot: SlotId): Observation | null { return this.pack?.observations.find(o => o.slot === slot) ?? null; }
   /** Show one, once it has been earned. Returns false when there isn't one, and nothing pretends otherwise. */
   tellNote(slot: SlotId) { const n = this.note(slot); if (!n) return false; this.r.tell('note:' + slot); this.dirty = 0.2; this.score.bubble(); this.hud.say(n.lines); return true; }
-  private foundNotes() { return (this.pack?.observations ?? []).filter(o => o.slot !== 'between.letter' && this.r.m.told.includes('note:' + o.slot)).map(o => ({ title: o.title, text: o.lines.join(' ') })); }
+  /** The words for a gift, if this pack has them. */
+  gift(id: GiftId) { return this.pack?.gifts.find(x => x.gift === id) ?? null; }
+  /** The real time where the player is, and luck. Both can be replaced in tests. */ clock = () => new Date(); chance = () => Math.random();
+  /** Night, 0..1, called down over wherever you are. */ night = 0;
+  private foundNotes() { return [...this.foundGifts(), ...this.foundSlots()]; }
+  private foundGifts() { return (this.pack?.gifts ?? []).filter(o => this.r.m.told.includes('gift:' + o.gift)).map(o => ({ title: o.title, text: (o.say.done ?? []).join(' ') })); }
+  private foundSlots() { return (this.pack?.observations ?? []).filter(o => o.slot !== 'between.letter' && this.r.m.told.includes('note:' + o.slot)).map(o => ({ title: o.title, text: o.lines.join(' ') })); }
 
   understand(u: UnderstandingId) { return this.r.understand(u); }
   give(b: BubbleId) { this.r.give(b); }
@@ -98,9 +104,10 @@ export class Game {
     const near = d < CENTRE_R + 4 ? 7 : d > RING_R - 21 ? Math.round(this.ring) % 7 : -1; if (this.started && near >= 0 && near !== this.lastRing) { this.lastRing = near; if (!this.r.m.told.includes('place:' + near)) { this.r.tell('place:' + near); this.hud.place(near === 7 ? 'The Place Between Everything' : RING[PLACES[near]].name); } }
     this.floor = () => 'stone'; this.wet = 0; for (const o of this.outside) o.visible = !this.pocket; this.sky.dome.visible = this.sky.sea.visible = !this.pocket;
     for (const p of this.places) { const q = p.distance(), centre = p.id === 'between'; p.shell.visible = !this.pocket; p.inner.visible = !this.pocket && q < (centre ? 82 : 62); p.update(dt, this.time, q); }
-    this.sky.update(this.engine.camera.position, this.pocket ? 0.4 : this.ring, this.inside); this.perspective.update(dt); this.lamps.update(P.pos, dt, this.time); this.held.update(dt, this.time, this.r.held); this.hud.bubbles(this.r.m.bubbles, this.r.held); this.hud.update(dt);
+    this.sky.update(this.engine.camera.position, this.pocket ? 0.4 : this.ring, this.inside, this.pocket ? 0 : this.night); this.perspective.update(dt); this.lamps.update(P.pos, dt, this.time); this.held.update(dt, this.time, this.r.held); this.hud.bubbles(this.r.m.bubbles, this.r.held); this.hud.update(dt);
     const f = P.forward, rest = !!this.focus && this.fresh(this.focus); if (this.hintAt && (this.hintAt.t -= dt) < 0) this.hintAt = null;
-    const want = this.focus && (rest || this.dwell < 2.5) ? this.at(this.focus).clone().add(new THREE.Vector3(0, this.focus.r * 0.5 + 0.12, 0)) : this.hintAt ? P.pos.clone().add(this.hintAt.p.clone().sub(P.pos).setY(0).clampLength(0, 5)).setY(P.pos.y + 1.8) : new THREE.Vector3(P.pos.x + f.x * 2.3 + Math.cos(P.yaw) * 0.85, P.pos.y + 1.75, P.pos.z + f.z * 2.3 - Math.sin(P.yaw) * 0.85);
+    const eye = this.engine.camera, away = this.grab ? eye.getWorldDirection(new THREE.Vector3()).multiplyScalar(5).add(eye.position).add(new THREE.Vector3(Math.sin(this.time * 0.3) * 2, 1.2, Math.cos(this.time * 0.23))) : null;
+    const want = away ? away : this.focus && (rest || this.dwell < 2.5) ? this.at(this.focus).clone().add(new THREE.Vector3(0, this.focus.r * 0.5 + 0.12, 0)) : this.hintAt ? P.pos.clone().add(this.hintAt.p.clone().sub(P.pos).setY(0).clampLength(0, 5)).setY(P.pos.y + 1.8) : new THREE.Vector3(P.pos.x + f.x * 2.3 + Math.cos(P.yaw) * 0.85, P.pos.y + 1.75, P.pos.z + f.z * 2.3 - Math.sin(P.yaw) * 0.85);
     this.moth.update(dt, want, rest || (!!this.focus && this.dwell < 2.5), this.settings.calm); const i = Math.round(this.ring) % 7; this.score.where(this.ring, this.inside, this.r.depth, this.sky.now.stars, damp(this.wet, this.wet, 1, dt)); void i;
     if (this.dirty > 0 && (this.dirty -= dt) <= 0) this.save(); this.engine.adapt(raw); this.engine.render(dt, this.time);
   }

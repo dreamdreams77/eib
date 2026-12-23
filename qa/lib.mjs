@@ -6,7 +6,7 @@ export async function open({ w = 1000, h = 562, q = 'medium', mobile = false, sa
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, hasTouch: mobile, isMobile: mobile }), p = await c.newPage(), errors = [];
   p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' || /THREE\.WebGL/.test(m.text())) errors.push(m.text().slice(0, 900)); });
   if (save) await p.addInitScript(s => { if (!localStorage.getItem('eib.memory')) localStorage.setItem('eib.memory', s); }, JSON.stringify(save));
-  const t0 = Date.now(); await p.goto(`${URL0}?dev&q=${q}${extra}`); await p.waitForSelector('#go:not([hidden])', { timeout: 120000 }).catch(async e => { console.log('BOOT FAILED', await p.textContent('#load'), errors.join('\n')); await b.close(); throw e; });
+  const t0 = Date.now(); await p.goto(`${URL0}?dev&q=${q}${extra}${process.env.EIB_PHRASE && !extra.includes("#") && process.env.PACK ? "#" + encodeURIComponent(process.env.EIB_PHRASE) : ""}`); await p.waitForSelector('#go:not([hidden])', { timeout: 120000 }).catch(async e => { console.log('BOOT FAILED', await p.textContent('#load'), errors.join('\n')); await b.close(); throw e; });
   return { b, p, errors, boot: Date.now() - t0 };
 }
 export const begin = async p => { await p.evaluate(() => document.getElementById('begin').click()); };

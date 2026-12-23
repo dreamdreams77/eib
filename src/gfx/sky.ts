@@ -15,13 +15,15 @@ const HOURS: Record<PlaceId | 'between', Hour> = {
   elsewhere: { top: '#17303c', mid: '#4d7f74', low: '#c2d79a', sun: '#e9ffd0', power: 2.2, dir: [-80, 26], amb: '#86b3a4', ambP: 0.7, fog: 0.008, stars: 0.35, cloud: '#aecbaa', shade: '#33564f', env: 0.65, exposure: 1.05 },
   between: { top: '#1a2350', mid: '#8b82a6', low: '#f0cda6', sun: '#ffe0b4', power: 3, dir: [180, 24], amb: '#b3b2d4', ambP: 0.9, fog: 0.007, stars: 0.9, cloud: '#e9cdb8', shade: '#77709a', env: 0.8, exposure: 1.02 },
 };
+/** The hour that can be called down over the willow. */
+const NIGHT: Hour = { top: '#050a26', mid: '#1c2a63', low: '#5a5f9e', sun: '#cddcff', power: 1.7, dir: [6, 34], amb: '#7f8cc8', ambP: 0.62, fog: 0.006, stars: 1.5, cloud: '#5d6aa8', shade: '#161c46', env: 0.5, exposure: 1.18 };
 const COLORS = ['top', 'mid', 'low', 'sun', 'amb', 'cloud', 'shade'] as const, NUMS = ['power', 'ambP', 'fog', 'stars', 'env', 'exposure'] as const;
 type Mixed = Record<(typeof COLORS)[number], THREE.Color> & Record<(typeof NUMS)[number], number> & { dir: THREE.Vector3 };
-const parsed = Object.fromEntries(Object.entries(HOURS).map(([k, h], i) => {
-  const th = k === 'between' ? 0 : (i / 7) * Math.PI * 2, az = th + (h.dir[0] * Math.PI) / 180, el = (h.dir[1] * Math.PI) / 180;
+const parsed = Object.fromEntries(Object.entries({ ...HOURS, night: NIGHT }).map(([k, h], i) => {
+  const th = k === 'between' || k === 'night' ? 0 : (i / 7) * Math.PI * 2, az = th + (h.dir[0] * Math.PI) / 180, el = (h.dir[1] * Math.PI) / 180;
   // Azimuth is measured from the direction that looks inward across the ring.
   return [k, { ...h, ...Object.fromEntries(COLORS.map(c => [c, new THREE.Color(h[c])])), dir: new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)) }];
-})) as unknown as Record<PlaceId | 'between', Mixed>;
+})) as unknown as Record<PlaceId | 'between' | 'night', Mixed>;
 
 const CLOUD_FN = `
   float fb(vec2 p){ return texture2D(uNoise, p).r * .6 + texture2D(uNoise, p * 2.3 + .37).g * .28 + texture2D(uNoise, p * 5.1).b * .12; }`;
@@ -71,10 +73,10 @@ export class Sky {
   /** Build every reflection up front so walking never hitches. */
   prepare() { for (const p of [...PLACES, 'between'] as const) this.envFor(p); }
   /** Blend by position on the ring; `inside` 0..1 is how far toward the middle. */
-  update(at: THREE.Vector3, ring: number, inside: number) {
+  update(at: THREE.Vector3, ring: number, inside: number, night = 0) {
     // Hold each place's hour across its island and turn on the bridges.
     const i = Math.floor(ring), f = ring - i, t = Math.min(1, Math.max(0, (f - 0.26) / 0.48)), e = t * t * (3 - 2 * t), a = PLACES[((i % 7) + 7) % 7], b = PLACES[(((i + 1) % 7) + 7) % 7];
-    this.setTo(parsed[a], parsed[b], e); if (inside > 0) { const m = { ...this.now, dir: this.now.dir.clone() } as Mixed; for (const c of COLORS) m[c] = this.now[c].clone(); this.setTo(m, parsed.between, inside); }
+    this.setTo(parsed[a], parsed[b], e); const toward = (k: 'between' | 'night', x: number) => { if (x <= 0) return; const m = { ...this.now, dir: this.now.dir.clone() } as Mixed; for (const c of COLORS) m[c] = this.now[c].clone(); this.setTo(m, parsed[k], x); }; toward('between', inside); toward('night', night);
     const n = this.now, key = inside > 0.5 ? 'between' : e > 0.5 ? b : a; if (key !== this.shown) { this.scene.environment = this.envs.get(key) ?? this.envFor(key); this.shown = key; }
     this.scene.environmentIntensity = n.env; this.sun.color.copy(n.sun); this.sun.intensity = n.power; this.hemi.color.copy(n.amb); this.hemi.groundColor.copy(n.shade).lerp(n.low, 0.35); this.hemi.intensity = n.ambP;
     this.fog.color.copy(n.low).lerp(n.mid, 0.45); this.fog.density = n.fog; if (this.mist) { this.fog.color.copy(this.mist.color); this.fog.density = this.mist.density; } this.dome.position.copy(at); this.sea.position.x = at.x; this.sea.position.z = at.z;

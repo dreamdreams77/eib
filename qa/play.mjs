@@ -59,7 +59,7 @@ async () => {
 async () => {
   await walk('elsewhere', [0, -10], [0, -19.6]); await walk('between', ...[[14.5, 9.4, 7.4].at(0)].map(() => [0, 0]).slice(1)); const ring6 = (6 / 7) * Math.PI * 2; await walk('between', [Math.sin(ring6) * 5.2, Math.cos(ring6) * 5.2]); log('reached the willow');
   for (let k = 0; k < 7; k++) { const a = ((k + 6.5) / 7) * Math.PI * 2; await walk('between', [Math.sin(a) * 5, Math.cos(a) * 5]); await tap('between.light' + ((k + 6) % 7)); } await need('between'); await step(100);
-  const a = 0.35; await walk('between', [Math.sin(5.6) * 4.6, Math.cos(5.6) * 4.6], [Math.sin(a) * 4, Math.cos(a) * 4]); await tap('between.letter'); await wait(700); log('letter: ' + (await p.textContent('#letter')).slice(0, 160)); await p.locator('#letter button').first().click(); await step(20); await walk('between', [0, 5]);
+  const a = 0.35; await walk('between', [Math.sin(5.6) * 4.6, Math.cos(5.6) * 4.6], [Math.sin(a) * 4, Math.cos(a) * 4]); await tap('between.letter'); await wait(700); log('letter: ' + (await p.textContent('#letter')).slice(0, 160)); await p.locator('#letter button').last().click(); await step(20); await walk('between', [0, 5]);
   const mem = await p.evaluate(() => { window.game.save(); return localStorage.getItem('eib.memory'); }); await p.reload(); await p.waitForSelector('#go:not([hidden])', { timeout: 60000 }); const back = await p.evaluate(() => ({ d: window.game.r.depth, at: window.game.player.pos.toArray().map(x => +x.toFixed(1)), b: document.getElementById('begin').textContent })); log('after reload: ' + JSON.stringify(back) + ' saved ' + mem.length + ' bytes'); 
 },
 ];

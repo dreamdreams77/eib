@@ -20,3 +20,9 @@ The QA scripts expect the dev server on port 5199: `npx vite --port 5199`.
 
 ## Waiting on a person
 No personal observation has been added, and the letter is blank and says so. See `PERSONAL_CONTENT.md`.
+
+## Personal gifts
+
+Checked: every gift done from start to finish with real clicks (1280×720) and taps (390×844), including the real-time minutes; the phrase by link and by title screen, a wrong phrase, and coming back; chapters 0–7 on desktop with all gifts in place and on phone without; 16 unit tests; production build.
+
+Not checked: the decks by ear, a real recording (only a test tone has been played), and real devices. The Archive is the heaviest place, about 540 draws and 1.4M triangles from its south end at medium detail because the floor is a mirror; the gifts add under 2% of that. Watch it on older phones.

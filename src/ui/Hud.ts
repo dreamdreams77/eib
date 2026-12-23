@@ -9,12 +9,18 @@ const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;
 export class Hud {
   private cap = $('cap'); private card = $('card'); private placeEl = $('place'); private tray = $('tray'); private queue: string[] = []; private capT = 0; private cardBusy = false; private cards: UnderstandingId[] = []; readonly mark = $<HTMLButtonElement>('mark'); readonly panel = $('panel');
   onHold: (b: BubbleId) => void = () => {}; onSettings: (s: Partial<Settings>) => void = () => {}; onFresh: () => void = () => {}; onClosed: () => void = () => {};
-  constructor(private s: Settings) { addEventListener('keydown', e => { if (e.code === 'Escape' && !this.panel.hidden) this.close(); }); }
+  constructor(private s: Settings) { addEventListener('keydown', e => { const n = +e.key; if (this.chosen && n > 0 && n <= $('choose').children.length) this.unchoose(n - 1); if (e.code === 'Escape' && !this.panel.hidden) this.close(); }); }
   get talking() { return this.capT > 0; }
+  /** Nothing more is waiting to be said. */ get lastLine() { return !this.queue.length; }
   say(lines: string | string[], now = true) { const l = Array.isArray(lines) ? lines : [lines]; if (now) { this.queue = [...l]; this.capT = 0; } else this.queue.push(...l); if (this.capT <= 0) this.nextLine(); }
   private nextLine() { const l = this.queue.shift(); if (!l) { this.cap.classList.remove('on'); this.capT = 0; return; } this.cap.innerHTML = `<span>${esc(l)}</span>`; this.cap.classList.add('on'); this.capT = (1.9 + l.length * 0.058) * this.s.pace; }
+  /** Offer a few things to do, and wait. Resolves to -1 if the offer is withdrawn. */
+  choose(options: string[]) { this.unchoose(); const box = $('choose'); return new Promise<number>(done => { this.chosen = done; box.replaceChildren(...options.map((o, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o; b.onclick = () => this.unchoose(i); return b; })); box.hidden = false; document.body.classList.add('choosing'); }); }
+  private chosen: ((i: number) => void) | null = null;
+  unchoose(i = -1) { const f = this.chosen; this.chosen = null; $('choose').hidden = true; document.body.classList.remove('choosing'); f?.(i); }
+  get choosing() { return !!this.chosen; }
   skip() { if (this.capT > 0 && this.queue.length) { this.nextLine(); return true; } return false; }
-  update(dt: number) { if (this.capT > 0) { this.capT -= dt; if (this.capT <= 0) this.nextLine(); } }
+  update(dt: number) { if (this.capT > 0) { this.capT -= dt; if (this.capT <= 0) { if (this.choosing && !this.queue.length) this.capT = 0.2; else this.nextLine(); } } }
   place(name: string) { this.placeEl.textContent = name; this.placeEl.classList.add('on'); clearTimeout(this.pt); this.pt = window.setTimeout(() => this.placeEl.classList.remove('on'), 3600); } private pt = 0;
   understood(id: UnderstandingId) { this.cards.push(id); if (!this.cardBusy) void this.play(); }
   private async play() { this.cardBusy = true; const wait = (n: number) => new Promise(r => setTimeout(r, n * 1000 * this.s.pace)); let id: UnderstandingId | undefined; while ((id = this.cards.shift())) { const u = UNDERSTANDINGS[id]; this.card.innerHTML = `<h2>${esc(u.title)}</h2>` + u.lines.map(l => `<p>${esc(l)}</p>`).join(''); this.card.classList.add('on'); await wait(1.3); for (const p of this.card.querySelectorAll('p')) { p.classList.add('on'); await wait(1.6 + p.textContent!.length * 0.05); } await wait(1.2); this.card.classList.remove('on'); await wait(1); } this.cardBusy = false; }
