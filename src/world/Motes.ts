@@ -1,0 +1,22 @@
+// Soft drifting points: dust in light, fireflies, pollen, spray.
+import * as THREE from 'three';
+import { shared } from '../gfx/materials';
+import { rng } from '../gfx/noise';
+export interface MoteOpt { n: number; box: [number, number, number]; at: [number, number, number]; color: string; size: number; drift?: number; rise?: number; blink?: number; power?: number; seed?: number; ring?: [number, number] }
+export function motes(o: MoteOpt) {
+  const r = rng(o.seed ?? 5), p = new Float32Array(o.n * 3), s = new Float32Array(o.n); for (let i = 0; i < o.n; i++) { if (o.ring) { const a = r() * 6.283, d = o.ring[0] + r() * (o.ring[1] - o.ring[0]); p[i * 3] = Math.cos(a) * d; p[i * 3 + 2] = Math.sin(a) * d; } else { p[i * 3] = (r() - 0.5) * o.box[0]; p[i * 3 + 2] = (r() - 0.5) * o.box[2]; } p[i * 3 + 1] = r() * o.box[1]; s[i] = r(); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('seed', new THREE.BufferAttribute(s, 1)); const uLevel = { value: 1 };
+  const m = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: shared.uTime, uC: { value: new THREE.Color(o.color).multiplyScalar(o.power ?? 1) }, uLevel },
+    vertexShader: `attribute float seed; uniform float uTime; varying float vA; void main(){ vec3 p = position; float t = uTime * ${(o.drift ?? 0.2).toFixed(3)}, q = seed * 6.283; p += vec3(sin(t + q * 7.), sin(t * .7 + q * 3.) * .6, cos(t * .9 + q * 5.)) * .7; p.y = mod(p.y + uTime * ${(o.rise ?? 0).toFixed(3)} * (.5 + seed), ${o.box[1].toFixed(2)}); vec4 v = modelViewMatrix * vec4(p, 1.); float b = ${(o.blink ?? 0).toFixed(2)}; vA = mix(1., pow(max(0., sin(uTime * (.6 + seed) + q * 9.)), 3.), b) * smoothstep(.3, 1.2, -v.z) * smoothstep(46., 26., -v.z); gl_PointSize = min(64., ${o.size.toFixed(3)} * (.5 + seed) * 700. / -v.z); gl_Position = projectionMatrix * v; }`,
+    fragmentShader: 'uniform vec3 uC; uniform float uLevel; varying float vA; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = pow(max(0., 1. - d), 2.2) + smoothstep(.22, .0, d); gl_FragColor = vec4(uC * a * vA * uLevel, 1.); }' }));
+  m.position.set(...o.at); m.frustumCulled = false; return Object.assign(m, { level: uLevel });
+}
+/** A visible shaft of light between two points, brightest at the source. */
+export function beam(color: string, r1: number, r2: number) {
+  const g = new THREE.CylinderGeometry(r2, r1, 1, 20, 1, true); g.translate(0, 0.5, 0); const u = { uC: { value: new THREE.Color(color) }, uA: { value: 1 }, uTime: shared.uTime };
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 vU; varying vec3 vN, vV; void main(){ vU = uv; vec4 v = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-v.xyz); gl_Position = projectionMatrix * v; }', fragmentShader: 'varying vec2 vU; varying vec3 vN, vV; uniform vec3 uC; uniform float uA, uTime; void main(){ float e = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float d = .85 + .15 * sin(vU.x * 40. + uTime * .4) * sin(vU.y * 9. - uTime * .3); gl_FragColor = vec4(uC * e * uA * d * mix(1., .55, vU.y), 1.); }' }));
+  const Y = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(); return Object.assign(m, { aim(a: THREE.Vector3, b: THREE.Vector3) { d.subVectors(b, a); m.position.copy(a); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(Y, d.normalize()); }, u });
+}
+/** A soft round glow that always faces the eye. */
+let glowTex: THREE.Texture | null = null;
+export function halo(color: string, size: number, a = 1) { if (!glowTex) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.15, 'rgba(255,255,255,.55)'); gr.addColorStop(0.45, 'rgba(255,255,255,.13)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); glowTex = new THREE.CanvasTexture(c); } const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: new THREE.Color(color).multiplyScalar(a), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.setScalar(size); return s; }

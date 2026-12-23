@@ -1,0 +1,7 @@
+node_modules
+dist
+qa/shots
+# Personal material is NEVER committed in readable form. This repository is public.
+private/*
+!private/README.md
+*.log

@@ -1,0 +1,9 @@
+// Look at places: node qa/look.mjs out [quality] [understood count] place:x,z>tx,ty,tz ...
+import { mkdirSync } from 'node:fs';
+import { open, begin, stand } from './lib.mjs';
+const [out, q = 'medium', depth = '0', ...views] = process.argv.slice(2), U = ['expected', 'listening', 'onething', 'standing', 'kept', 'away', 'here', 'between'], G = { mirrors: ['m1', 'm2'], room: ['fire', 'clock', 'painting'], chords: ['0', '1', '2', '3', '4', '5', '6'], alignments: ['house', 'willow', 'key'], marks: ['can', 'spool', 'fork', 'cloth', 'tag'], shy: ['0', '1', '2', '3', '4'], rooms: ['0', '1', '2', '3'] }, B = ['house', 'tune', 'lights', 'key', 'seed', 'picture'], n = +depth, steps = Object.fromEntries(Object.entries(G).slice(0, n));
+const spent = n === 0 ? [] : ['house', ...B.slice(1, n)], carried = n >= 2 && n < 7 ? [B[n - 1]] : [];
+mkdirSync('qa/shots', { recursive: true }); const s = await open({ q, save: { v: 1, things: {}, bubbles: carried, spent: spent.filter(x => !carried.includes(x)), understood: U.slice(0, n), steps, told: ['place:0', 'place:1', 'place:2', 'place:3', 'place:4', 'place:5', 'place:6', 'place:7'], dials: {}, at: null, hints: {} } });
+await s.p.evaluate(() => { window.game.engine.renderer.setAnimationLoop(null); window.game.engine.adapt = () => {}; document.getElementById('title').remove(); document.body.classList.add('in'); window.game.started = true; });
+for (const [i, v] of views.entries()) { const [pl, r] = v.split(':'), [a, b] = r.split('>'); await stand(s.p, pl, ...a.split(',').map(Number), ...b.split(',').map(Number), 8); await s.p.screenshot({ path: `qa/shots/${out}${i}.png` }); }
+console.log('boot', s.boot, JSON.stringify(await s.p.evaluate(() => { const i = window.game.engine.renderer.info; return { calls: i.render.calls, tris: i.render.triangles, geo: i.memory.geometries, tex: i.memory.textures }; }))); if (s.errors.length) console.log('ERRORS', [...new Set(s.errors)].slice(0, 6).join('\n---\n')); await s.b.close();
