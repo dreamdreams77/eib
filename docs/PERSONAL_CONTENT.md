@@ -53,7 +53,7 @@ The first seven appear only once the phrase has been entered, so on a first visi
 | `dice` | Archive | A short roleplaying game with a d20 | name, look, intro, twenty, one, left, done, after, plus `scenes` |
 | `footsteps` | Unseen Garden | Read the blank book, walk, look back | name, look, book, done, after |
 | `workbench` | Somewhere Else | Catch five loose ideas | orb, look, name, desk, idea1–5, done, after |
-| `hammock` | The willow | Lie down; it greets by the real local hour | meet, name, look, sign, signname, signlook, night, morning, day, till_morning, till_night, up, leave, after |
+| `hammock` | The willow | Lie down; it greets by the real local hour | meet (title-screen button; an optional second line replaces it once the story is finished), name, look, sign, signname, signlook, night, morning, day, till_morning, till_night, up, leave, after |
 | `clock` | The willow | Turn the hands to 11:11, 12:34 or 1:43 | name, look, turn, wish, also, love, wish_now, love_now, after |
 
 The clock also answers the player's real clock at those minutes, anywhere in the world outside the mirrored rooms.
