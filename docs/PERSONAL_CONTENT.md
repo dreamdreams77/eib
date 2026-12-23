@@ -63,3 +63,5 @@ The clock also answers the player's real clock at those minutes, anywhere in the
 **Opening it.** Three ways: a link ending in `#the-phrase-with-hyphens` (the part after # is never sent to a server, and is removed from the address bar once read), the phrase box on the title screen, or the letter. A device that has opened it once stays open, and picks up a pack you seal again later with the same phrase.
 
 **Testing.** `EIB_PHRASE="…" node qa/gifts.mjs desktop` does every gift with real taps (`SHOTS=1` for pictures), and `node qa/door.mjs` tries the ways in.
+
+**Publishing without a lock.** `npm run build && npm run words` puts the approved words in `dist/words.json`, unencrypted, and the game reads them straight away with no phrase. Anyone who can open the published copy, or the branch it is served from, can read them. Never commit that file to a source branch.

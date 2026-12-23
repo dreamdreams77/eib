@@ -50,6 +50,8 @@ export async function unseal(sealed: Sealed, phrase: string): Promise<Pack | nul
   } catch { return null; }
 }
 export async function findSealed(): Promise<Sealed | null> { try { const r = await fetch('sealed.json'); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return null; return await r.json(); } catch { return null; } }
+/** A copy published on purpose without a lock carries its words beside it. */
+export async function plainPack(): Promise<Pack | null> { try { const r = await fetch('words.json', { cache: 'no-cache' }); if (!r.ok || !/json/.test(r.headers.get('content-type') ?? '')) return null; return readPack(await r.json()); } catch { return null; } }
 // Once opened it stays open on this device. Recordings make it too big for localStorage.
 // The phrase is kept too, so a pack that is sealed again later (a new letter, say) opens by itself.
 interface Kept { salt: string; phrase: string; pack: Pack }

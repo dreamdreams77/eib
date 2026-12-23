@@ -5,7 +5,7 @@ import { loadSettings } from './core/Settings';
 import type { Tier } from './core/Engine';
 import { setSurfaceSize, surface, surfaceNames } from './gfx/surfaces';
 import { buildWorld } from './world/World';
-import { findSealed, keepPack, openedPack, unseal } from './content/personal';
+import { findSealed, keepPack, openedPack, plainPack, unseal } from './content/personal';
 import { openLetter } from './ui/Letter';
 
 const $ = (id: string) => document.getElementById(id)!, q = new URLSearchParams(location.search), title = $('title'), load = $('load'); title.classList.add('dark');
@@ -15,7 +15,7 @@ async function boot() {
   const s = loadSettings(), tier = (q.get('q') as Tier | null) ?? s.tier, g = new Game($('world') as HTMLCanvasElement, s, tier); const say = async (t: string) => { load.textContent = t; await rest(); };
   const dry = q.has('dry'); if (dry) { setSurfaceSize(16); g.engine.render = () => { g.engine.camera.updateMatrixWorld(); }; } // for playing the world in tests without drawing it
   for (const n of surfaceNames) { surface(n); await rest(); } await say('Hanging the sky'); if (!dry) g.sky.prepare();
-  const sealed = await findSealed(); if (sealed) await say('Looking for your name'); g.pack = await openedPack(sealed, location.hash); if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search);
+  const plain = await plainPack(), sealed = plain ? null : await findSealed(); if (sealed) await say('Looking for your name'); g.pack = plain ?? await openedPack(sealed, location.hash); if (location.hash.length > 1) history.replaceState(null, '', location.pathname + location.search);
   await buildWorld(g, say); await say('Opening the door');
   const at = g.r.m.at; if (at && g.walk.free(at.x, at.z)) g.player.place(at.x, at.z, at.yaw); else { const p = g.places[0].root.position; g.player.place(p.x, p.z + 16.4, 0); }
   g.engine.camera.updateMatrixWorld(); g.frame(0.016); if (!dry) g.engine.renderer.compile(g.engine.scene, g.engine.camera); title.classList.remove('dark'); load.textContent = '';
