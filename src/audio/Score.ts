@@ -17,7 +17,7 @@ export class Score {
     const src = (freq: number, type: BiquadFilterType, q: number) => { const s = c.createBufferSource(); s.buffer = n; s.loop = true; const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(f).connect(g).connect(this.dry); s.start(); return { g, f }; }; this.air = src(420, 'lowpass', 0.4); this.drops = src(1500, 'bandpass', 0.7).g; this.next = c.currentTime + 0.4;
   }
   suspend(on: boolean) { if (!this.c) return; if (on) void this.c.suspend(); else void this.c.resume(); }
-  volume(v: number) { this.vol = v; if (this.c) this.out.gain.setTargetAtTime(v, this.c.currentTime, 0.1); }
+  volume(v: number) { this.vol = v; if (!this.c) return; const g = this.out.gain, t = this.c.currentTime, was = g.value; g.cancelScheduledValues(t); g.setValueAtTime(was, t); g.setTargetAtTime(v, t, v ? 0.5 : 0.04); }
   /** Make room for the player's own playing. */
   hush(v: number) { this.quiet = v; }
   /** ring 0..7, inside 0..1 toward the middle, depth = things understood, wetness of the place 0..1. */
